@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>In Memoriam · Society of Divine Vocations</title>
+  <meta name="description" content="A memorial book remembering the deceased members of the Society of Divine Vocations.">
+  <meta name="theme-color" content="#14213d">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="In Memoriam">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img src="/icons/icon.svg" alt="" width="44" height="44">
+      <div>
+        <h1>In Memoriam</h1>
+        <p>Society of Divine Vocations</p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <button id="installBtn" class="btn ghost" hidden>Install app</button>
+      <button id="adminBtn" class="btn ghost">Admin sign in</button>
+    </div>
+  </header>
+
+  <div id="offline" class="notice" hidden>You are offline. Showing the last saved list.</div>
+
+  <main>
+    <section id="today" class="today" hidden></section>
+
+    <section class="controls" aria-label="Search and filter">
+      <input id="search" type="search" placeholder="Search by name, place, ministry…" aria-label="Search">
+      <div class="row">
+        <div class="seg" role="tablist" aria-label="View">
+          <button class="on" data-view="all" role="tab">All</button>
+          <button data-view="month" role="tab" id="monthTab">This month</button>
+        </div>
+        <select id="decade" aria-label="Decade of death"><option value="">All decades</option></select>
+        <select id="sort" aria-label="Sort">
+          <option value="recent">Most recent first</option>
+          <option value="oldest">Oldest first</option>
+          <option value="az">Name A–Z</option>
+        </select>
+      </div>
+    </section>
+
+    <section id="adminBar" class="adminbar" hidden>
+      <strong>Admin</strong>
+      <button id="addBtn" class="btn primary">+ Add member</button>
+      <button id="exportJson" class="btn">Export JSON</button>
+      <button id="exportCsv" class="btn">Export CSV</button>
+      <label class="btn">Import JSON<input id="importFile" type="file" accept="application/json" hidden></label>
+    </section>
+
+    <p id="count" class="count" aria-live="polite"></p>
+    <section id="list" class="grid"></section>
+    <p id="empty" class="empty" hidden></p>
+  </main>
+
+  <footer>
+    <p class="prayer">Eternal rest grant unto them, O Lord, and let perpetual light shine upon them.<br>May they rest in peace. Amen.</p>
+    <button id="aboutBtn" class="link">About &amp; install help</button>
+  </footer>
+
+  <!-- Member details -->
+  <dialog id="detail"><div id="detailBody"></div></dialog>
+
+  <!-- Admin login -->
+  <dialog id="login">
+    <form id="loginForm" method="dialog" class="form">
+      <h2>Admin sign in</h2>
+      <label>Username<input name="username" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="loginErr" class="err" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button class="btn primary" id="loginSubmit">Sign in</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Add / edit -->
+  <dialog id="editor">
+    <form id="editForm" method="dialog" class="form">
+      <h2 id="editTitle">Add member</h2>
+      <div class="two">
+        <label>Title<input name="title" placeholder="Fr., Bro., Msgr…" maxlength="30"></label>
+        <label>Full name *<input name="name" required maxlength="120"></label>
+      </div>
+      <div class="two">
+        <label>Date of birth<input name="birthDate" placeholder="YYYY-MM-DD" maxlength="10"></label>
+        <label>Date of death *<input name="deathDate" placeholder="YYYY-MM-DD" maxlength="10" required></label>
+      </div>
+      <p class="hint">If only the year (or month) is known, enter just that, e.g. 1987 or 1987-06.</p>
+      <div class="two">
+        <label>Place of birth<input name="birthPlace" maxlength="120"></label>
+        <label>Place of death<input name="deathPlace" maxlength="120"></label>
+      </div>
+      <div class="two">
+        <label>First profession / ordination year<input name="professionYear" inputmode="numeric" maxlength="4" placeholder="YYYY"></label>
+        <label>Ministry / assignments<input name="ministry" maxlength="200"></label>
+      </div>
+      <label>Remembrance / biography<textarea name="biography" rows="5" maxlength="3000"></textarea></label>
+      <label>Photo (optional)<input id="photoFile" type="file" accept="image/*"></label>
+      <div id="photoPreview" class="photo-preview" hidden>
+        <img alt="Preview"><button type="button" class="btn" id="photoRemove">Remove photo</button>
+      </div>
+      <p id="editErr" class="err" role="alert" hidden></p>
+      <div class="actions">
+        <button type="button" class="btn" data-close>Cancel</button>
+        <button class="btn primary" id="editSubmit">Save</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- About -->
+  <dialog id="about">
+    <div class="form">
+      <h2>About this app</h2>
+      <p>This book of remembrance honours the deceased members of the Society of Divine Vocations. Anyone can view it; only the administrator can add or change entries.</p>
+      <h3>Install on your device</h3>
+      <ul>
+        <li><strong>Android / Chrome, Edge:</strong> tap <em>Install app</em> at the top, or use the browser menu → Install.</li>
+        <li><strong>iPhone / iPad (Safari):</strong> tap Share → <em>Add to Home Screen</em>.</li>
+        <li><strong>Windows / Mac (Chrome, Edge):</strong> click the install icon in the address bar.</li>
+      </ul>
+      <p>Once installed it opens like an app and keeps the last loaded list available offline.</p>
+      <div class="actions"><button class="btn primary" data-close>Close</button></div>
+    </div>
+  </dialog>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>
