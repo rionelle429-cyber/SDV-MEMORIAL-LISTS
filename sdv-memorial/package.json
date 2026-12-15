@@ -1,0 +1,14 @@
+{
+  "name": "sdv-memorial",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "In Memoriam - installable memorial app for the Society of Divine Vocations",
+  "scripts": {
+    "dev": "netlify dev",
+    "test": "node test/run.mjs"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^8.1.0"
+  }
+}
